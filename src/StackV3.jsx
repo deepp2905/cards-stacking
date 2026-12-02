@@ -253,6 +253,7 @@ function StackV3({ cards = DEFAULT_CARDS }) {
                   <Card
                     key={`${card}-${index}`}
                     index={pose.zIndex}
+                    faceIndex={index}
                     className="carousel-card"
                     style={{ zIndex: pose.zIndex }}
                     custom={{ relative, pointer, hidden, p }}

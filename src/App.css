@@ -41,10 +41,54 @@
   left: 0;
   width: 200px;
   height: 280px;
-  background: #f9f9f9;
-  border: 1px solid #cccccc ;
+  background: #fffefa;
+  border: 1px solid #d8d5cf;
   border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
   transform-origin: 50% 600%;
+}
+
+.card-face {
+  color: #262521;
+  user-select: none;
+}
+
+.card-face-red {
+  color: #ae2838;
+}
+
+.card-corner {
+  position: absolute;
+  inset: 11px auto auto 11px;
+  display: grid;
+  justify-items: center;
+  min-inline-size: 16px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.card-corner span {
+  font-size: 17px;
+}
+
+.card-corner-inverted {
+  inset: auto 11px 11px auto;
+  transform: rotate(180deg);
+}
+
+.card-pips {
+  position: absolute;
+  inset: 42px 32px;
+  display: grid;
+  grid-template: repeat(5, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.card-pip-inverted {
+  transform: rotate(180deg);
 }
 
 .tabs {

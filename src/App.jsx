@@ -15,7 +15,7 @@ const VERSIONS = {
 const DESCRIPTIONS = {
   1: 'Center cards fan first, edges trail like a hand spreading a deck.',
   2: 'Rightmost card sits on top, sweeps up from below.',
-  3: 'Same plain cards, arranged as a 3D perspective carousel.',
+  3: 'Cards are arranged as a 3D perspective carousel.',
 }
 
 const DEMO_STEP_MS = 3000
