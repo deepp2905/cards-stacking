@@ -94,7 +94,7 @@ const DIAL_PANELS = {
         tapScale: [0.98, 0.85, 1, 0.01],
         pointerRotateY: [7, 0, 30, 1],
         pointerRotateX: [5, 0, 30, 1],
-        wrapFadeMs: [480, 100, 1500, 20],
+        wrapFadeMs: [180, 100, 600, 10],
       },
       motion: {
         spring: { type: 'spring', stiffness: 200, damping: 24, mass: 1 },

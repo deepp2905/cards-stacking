@@ -1,18 +1,19 @@
-import { AnimatePresence, useReducedMotion } from 'framer-motion'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { animate, AnimatePresence, useMotionValue, useReducedMotion } from 'framer-motion'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Card from './Card'
 import { useStackDial } from './DialContext'
 
 const DEFAULT_CARDS = [0, 1, 2, 3, 4, 5, 6]
 const RISE_EASE = [0.2, 0.8, 0.6, 1]
 const SPREAD_EASE = [0.2, 0.8, 0.6, 1]
+const SNAP_TRANSITION = { duration: 0 }
 
 function wrapIndex(index, length) {
-  return (index + length) % length
+  return ((index % length) + length) % length
 }
 
 function getRelativeIndex(index, activeIndex, length) {
-  let relative = (index - activeIndex + length) % length
+  let relative = wrapIndex(index - activeIndex, length)
 
   if (relative > length / 2) {
     relative -= length
@@ -21,7 +22,7 @@ function getRelativeIndex(index, activeIndex, length) {
   return relative
 }
 
-function getCardPose(relative, pointer, p, hidden = false) {
+function getCardPose(relative, pointer, p) {
   const distance = Math.abs(relative)
   const side = Math.sign(relative)
   const xPositions = [0, p.layout.cardOneX, p.layout.cardTwoX, p.layout.cardThreeX]
@@ -35,7 +36,6 @@ function getCardPose(relative, pointer, p, hidden = false) {
       distance === 0
         ? p.layout.activeScale
         : Math.max(p.layout.minScale, p.layout.sideScaleBase - distance * p.layout.scaleStep),
-    opacity: hidden ? 0 : 1,
     rotateY:
       distance === 0 ? pointer.x * p.interaction.pointerRotateY : side * -p.layout.sideRotateY,
     rotateX: distance === 0 ? pointer.y * -p.interaction.pointerRotateX : 0,
@@ -49,60 +49,64 @@ const cardVariants = {
     y: p.entry.initialY,
     z: 0,
     scale: 1,
-    opacity: 1,
     rotateY: 0,
     rotateX: 0,
   }),
-  present: ({ relative, pointer, hidden, p }) => getCardPose(relative, pointer, p, hidden),
+  present: ({ pose }) => pose,
   exit: ({ relative, p }) => ({
     x: Math.sign(relative || -1) * p.layout.cardThreeX,
     z: -p.layout.zStep * 3,
     scale: p.layout.minScale,
-    opacity: 1,
     rotateY: Math.sign(relative || -1) * p.layout.sideRotateY,
   }),
+}
+
+function CarouselCard({ wrapTarget, wrapFadeMs, style, ...props }) {
+  const opacity = useMotionValue(1)
+
+  useLayoutEffect(() => {
+    if (wrapTarget === null) {
+      opacity.jump(1)
+      return
+    }
+
+    // Hide the card before its position snaps to the opposite edge.
+    opacity.jump(0)
+    const duration = wrapFadeMs / 1000
+    const reveal = animate(opacity, 1, { delay: duration / 4, duration: duration * 0.75 })
+    return () => reveal.stop()
+  }, [opacity, wrapFadeMs, wrapTarget])
+
+  return <Card {...props} style={{ ...style, opacity }} />
 }
 
 function StackV3({ cards = DEFAULT_CARDS }) {
   const p = useStackDial('v3')
   const prefersReducedMotion = useReducedMotion()
 
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [{ activeIndex, step }, setNavigation] = useState({ activeIndex: 0, step: 0 })
   const [pointer, setPointer] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
   const [hasEntered, setHasEntered] = useState(false)
-  const [hiddenWrapIndex, setHiddenWrapIndex] = useState(null)
   const dragSteps = useRef(0)
-  const wrapFadeTimer = useRef(null)
   const safeCards = useMemo(() => cards.filter((card) => card !== null && card !== undefined), [cards])
   const totalCards = safeCards.length
   const entryCompleteMs = (p.entry.spreadDelay + p.entry.spreadDuration) * 1000
 
-  const hideLeftWrapCard = useCallback(
-    (currentIndex) => {
-      setHiddenWrapIndex(wrapIndex(currentIndex - 3, totalCards))
-      window.clearTimeout(wrapFadeTimer.current)
-      wrapFadeTimer.current = window.setTimeout(() => {
-        setHiddenWrapIndex(null)
-      }, p.interaction.wrapFadeMs)
-    },
-    [p.interaction.wrapFadeMs, totalCards]
-  )
-
   const navigateBy = useCallback(
     (direction) => {
-      if (!totalCards) return
+      if (totalCards < 2) return
 
-      setActiveIndex((currentIndex) => {
-        if (direction > 0) {
-          hideLeftWrapCard(currentIndex)
-        }
+      const step = direction % totalCards
+      if (!step) return
 
-        return wrapIndex(currentIndex + direction, totalCards)
-      })
+      setNavigation((current) => ({
+        activeIndex: wrapIndex(current.activeIndex + step, totalCards),
+        step,
+      }))
     },
-    [hideLeftWrapCard, totalCards]
+    [totalCards]
   )
 
   useEffect(() => {
@@ -116,30 +120,18 @@ function StackV3({ cards = DEFAULT_CARDS }) {
   useEffect(() => {
     if (!hasEntered || isDragging || isHovered || prefersReducedMotion || totalCards < 2) return
 
-    const interval = window.setInterval(() => {
-      setActiveIndex((currentIndex) => {
-        hideLeftWrapCard(currentIndex)
-        return wrapIndex(currentIndex + 1, totalCards)
-      })
-    }, p.interaction.autoPlayMs)
+    const interval = window.setInterval(() => navigateBy(1), p.interaction.autoPlayMs)
 
     return () => window.clearInterval(interval)
   }, [
     hasEntered,
-    hideLeftWrapCard,
     isDragging,
     isHovered,
+    navigateBy,
     p.interaction.autoPlayMs,
     prefersReducedMotion,
     totalCards,
   ])
-
-  useEffect(
-    () => () => {
-      window.clearTimeout(wrapFadeTimer.current)
-    },
-    []
-  )
 
   function handlePointerMove(event) {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -180,7 +172,6 @@ function StackV3({ cards = DEFAULT_CARDS }) {
       scale: { duration: p.entry.spreadDuration, delay: p.entry.spreadDelay, ease: SPREAD_EASE },
       rotateY: { duration: p.entry.spreadDuration, delay: p.entry.spreadDelay, ease: SPREAD_EASE },
       rotateX: { duration: p.entry.spreadDuration, delay: p.entry.spreadDelay, ease: SPREAD_EASE },
-      opacity: { duration: p.entry.riseDuration, ease: RISE_EASE },
     }
   }
 
@@ -188,6 +179,7 @@ function StackV3({ cards = DEFAULT_CARDS }) {
     return null
   }
 
+  const entryTransition = hasEntered ? p.motion.spring : getCardTransition()
   return (
     <div
       className="carousel"
@@ -225,23 +217,27 @@ function StackV3({ cards = DEFAULT_CARDS }) {
 
                 if (distance > 3) return null
 
-                const hidden = hiddenWrapIndex === index
-                const pose = getCardPose(relative, pointer, p, hidden)
+                const previousRelative = getRelativeIndex(index, activeIndex - step, totalCards)
+                const wrapping = !prefersReducedMotion && Math.abs(previousRelative) <= 3 &&
+                  Math.sign(step) * (relative - previousRelative) > 0
+                const pose = getCardPose(relative, pointer, p)
 
                 return (
-                  <Card
+                  <CarouselCard
                     key={`${card}-${index}`}
                     index={pose.zIndex}
                     faceIndex={index}
                     hoverLift={0}
+                    wrapTarget={wrapping ? activeIndex : null}
+                    wrapFadeMs={p.interaction.wrapFadeMs}
                     className="carousel-card"
                     style={{ zIndex: pose.zIndex }}
-                    custom={{ relative, pointer, hidden, p }}
+                    custom={{ relative, pose, p }}
                     variants={cardVariants}
                     initial="enter"
                     animate="present"
                     exit="exit"
-                    transition={hasEntered ? p.motion.spring : getCardTransition()}
+                    transition={wrapping ? SNAP_TRANSITION : entryTransition}
                     drag="x"
                     dragConstraints={{ left: 0, right: 0 }}
                     dragElastic={p.interaction.dragElastic}
