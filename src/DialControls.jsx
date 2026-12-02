@@ -4,37 +4,6 @@ import { DialContext } from './DialContext'
 const DIAL_PANELS = {
   1: {
     key: 'v1',
-    name: 'V1 Stack',
-    config: {
-      layout: {
-        angleStep: [6, -16, 16, 0.5],
-        xStep: [20, -80, 80, 1],
-        zIndexBase: [7, 1, 30, 1],
-        zIndexFalloff: [1, 0, 5, 0.25],
-      },
-      delay: {
-        base: [0.02, 0, 0.5, 0.01],
-        distance: [0.03, 0, 0.5, 0.01],
-        random: [0.01, 0, 0.2, 0.01],
-      },
-      jitter: {
-        y: [10, 0, 80, 1],
-      },
-      motion: {
-        totalDuration: [0.6, 0.1, 2, 0.05],
-        riseDuration: [0.3, 0.1, 2, 0.05],
-        riseDelay: [0.4, 0, 2, 0.05],
-        startY: [280, -700, 700, 10],
-        hoverLift: [50, 0, 160, 1],
-      },
-      interaction: {
-        enableAfterMs: [400, 0, 3000, 50],
-      },
-    },
-  },
-  2: {
-    key: 'v2',
-    name: 'V2 Stack',
     config: {
       layout: {
         angleStep: [6, -16, 16, 0.5],
@@ -65,9 +34,8 @@ const DIAL_PANELS = {
       },
     },
   },
-  3: {
-    key: 'v3',
-    name: 'V3 Stack',
+  2: {
+    key: 'v2',
     config: {
       layout: {
         angleStep: [6, -16, 16, 0.5],
@@ -94,9 +62,8 @@ const DIAL_PANELS = {
       },
     },
   },
-  4: {
-    key: 'v4',
-    name: 'V4 Carousel',
+  3: {
+    key: 'v3',
     config: {
       layout: {
         cardOneX: [144, 40, 360, 1],
@@ -114,7 +81,6 @@ const DIAL_PANELS = {
         perspective: [900, 300, 2000, 10],
         perspectiveY: [46, 0, 100, 1],
         arrowOffset: [480, 220, 840, 10],
-        arrowTop: [75, 0, 100, 1],
         dotBottom: [8, -40, 120, 1],
       },
       entry: {

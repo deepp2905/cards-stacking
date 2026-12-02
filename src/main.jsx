@@ -10,6 +10,6 @@ const autoplay = /^\/demo(?:\/index\.html|\/)?$/.test(window.location.pathname)
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App autoplay={autoplay} />
-    <DialRoot position="top-right" productionEnabled />
+    {!autoplay && <DialRoot position="top-right" defaultOpen={false} productionEnabled />}
   </StrictMode>,
 )
