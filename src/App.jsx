@@ -66,7 +66,7 @@ function App({ autoplay = false }) {
             )
           })}
         </div>
-        <p className="version-description">{DESCRIPTIONS[activeTab]}</p>
+        {!autoplay && <p className="version-description">{DESCRIPTIONS[activeTab]}</p>}
       </div>
     </div>
   )
