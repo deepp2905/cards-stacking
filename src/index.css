@@ -1,6 +1,15 @@
+@font-face {
+  font-family: Inter;
+  src: url('./assets/InterVariable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 body {
   margin: 0;
-  font: 18px/145% system-ui, 'Segoe UI', Roboto, sans-serif;
+  font: 18px/145% Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-synthesis: none;
 }
 
 #root {

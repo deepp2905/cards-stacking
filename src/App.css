@@ -72,6 +72,11 @@
   font-size: 17px;
 }
 
+.card-corner span,
+.card-pips {
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
 .card-corner-inverted {
   inset: auto 11px 11px auto;
   transform: rotate(180deg);
