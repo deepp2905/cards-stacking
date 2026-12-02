@@ -91,7 +91,6 @@ const DIAL_PANELS = {
         autoPlayMs: [1400, 300, 5000, 50],
         dragRotateStep: [80, 20, 220, 5],
         dragElastic: [0.28, 0, 1, 0.01],
-        hoverLift: [50, 0, 140, 1],
         tapScale: [0.98, 0.85, 1, 0.01],
         pointerRotateY: [7, 0, 30, 1],
         pointerRotateX: [5, 0, 30, 1],

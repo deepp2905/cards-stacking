@@ -233,6 +233,7 @@ function StackV3({ cards = DEFAULT_CARDS }) {
                     key={`${card}-${index}`}
                     index={pose.zIndex}
                     faceIndex={index}
+                    hoverLift={0}
                     className="carousel-card"
                     style={{ zIndex: pose.zIndex }}
                     custom={{ relative, pointer, hidden, p }}
@@ -247,10 +248,6 @@ function StackV3({ cards = DEFAULT_CARDS }) {
                     onDrag={handleDrag}
                     onDragStart={handleDragStart}
                     onDragEnd={handleDragEnd}
-                    whileHover={{
-                      y: -p.interaction.hoverLift,
-                      transition: { duration: 0.15 },
-                    }}
                     whileTap={{ scale: pose.scale * p.interaction.tapScale }}
                   />
                 )

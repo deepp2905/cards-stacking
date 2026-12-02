@@ -76,7 +76,7 @@ function Card({
         x,
         y: 0,
       }}
-      whileHover={{ y: hoverLift, transition: { duration: 0.15 } }}
+      whileHover={hoverLift ? { y: hoverLift, transition: { duration: 0.15 } } : undefined}
       transition={{
         y: { duration: riseDuration, delay: riseStagger, ease: riseEase },
         rotate: {
