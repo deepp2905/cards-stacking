@@ -198,7 +198,7 @@ function StackV4({ cards = DEFAULT_CARDS }) {
 
   return (
     <div
-      className="viewport carousel-viewport"
+      className="carousel"
       style={{
         '--carousel-perspective': `${p.layout.perspective}px`,
         '--carousel-perspective-y': `${p.layout.perspectiveY}%`,
@@ -232,44 +232,46 @@ function StackV4({ cards = DEFAULT_CARDS }) {
       </motion.button>
 
       <div className="carousel-stage">
-        <div className="carousel-stack">
-          <AnimatePresence>
-            {safeCards.map((card, index) => {
-              const relative = getRelativeIndex(index, activeIndex, totalCards)
-              const distance = Math.abs(relative)
+        <div className="carousel-scene">
+          <div className="carousel-stack">
+            <AnimatePresence>
+              {safeCards.map((card, index) => {
+                const relative = getRelativeIndex(index, activeIndex, totalCards)
+                const distance = Math.abs(relative)
 
-              if (distance > 3) return null
+                if (distance > 3) return null
 
-              const hidden = hiddenWrapIndex === index
-              const pose = getCardPose(relative, pointer, p, hidden)
+                const hidden = hiddenWrapIndex === index
+                const pose = getCardPose(relative, pointer, p, hidden)
 
-              return (
-                <Card
-                  key={`${card}-${index}`}
-                  index={pose.zIndex}
-                  className="carousel-card"
-                  style={{ zIndex: pose.zIndex }}
-                  custom={{ relative, pointer, hidden, p }}
-                  variants={cardVariants}
-                  initial="enter"
-                  animate="present"
-                  exit="exit"
-                  transition={controlsVisible ? p.motion.spring : getCardTransition()}
-                  drag="x"
-                  dragConstraints={{ left: 0, right: 0 }}
-                  dragElastic={p.interaction.dragElastic}
-                  onDrag={handleDrag}
-                  onDragStart={handleDragStart}
-                  onDragEnd={handleDragEnd}
-                  whileHover={{
-                    y: -p.interaction.hoverLift,
-                    transition: { duration: 0.15 },
-                  }}
-                  whileTap={{ scale: pose.scale * p.interaction.tapScale }}
-                />
-              )
-            })}
-          </AnimatePresence>
+                return (
+                  <Card
+                    key={`${card}-${index}`}
+                    index={pose.zIndex}
+                    className="carousel-card"
+                    style={{ zIndex: pose.zIndex }}
+                    custom={{ relative, pointer, hidden, p }}
+                    variants={cardVariants}
+                    initial="enter"
+                    animate="present"
+                    exit="exit"
+                    transition={controlsVisible ? p.motion.spring : getCardTransition()}
+                    drag="x"
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={p.interaction.dragElastic}
+                    onDrag={handleDrag}
+                    onDragStart={handleDragStart}
+                    onDragEnd={handleDragEnd}
+                    whileHover={{
+                      y: -p.interaction.hoverLift,
+                      transition: { duration: 0.15 },
+                    }}
+                    whileTap={{ scale: pose.scale * p.interaction.tapScale }}
+                  />
+                )
+              })}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
 

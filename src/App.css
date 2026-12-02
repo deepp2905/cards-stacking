@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   gap: 160px;
-  padding: 100px 200px;
+  padding: 100px 16px;
 }
 
 .viewport {
@@ -85,20 +85,31 @@
   text-align: center;
 }
 
-.carousel-viewport {
-  perspective: var(--carousel-perspective, 900px);
-  perspective-origin: 50% var(--carousel-perspective-y, 46%);
+.carousel {
+  position: relative;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
 }
 
 .carousel-stage {
+  position: relative;
+  height: clamp(230px, 48vw, 380px);
+  overflow: hidden;
+}
+
+.carousel-scene {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
+  perspective: var(--carousel-perspective, 900px);
+  perspective-origin: 50% var(--carousel-perspective-y, 46%);
+  scale: clamp(0, calc(100vw / 860px), 1);
+  transform-origin: center bottom;
 }
 
 .carousel-stack {
   position: absolute;
-  bottom: -40px;
+  bottom: 48px;
   left: 50%;
   width: 200px;
   height: 280px;
@@ -161,22 +172,20 @@
 }
 
 .carousel-arrow-left {
-  left: calc(50% - var(--carousel-arrow-offset, 480px));
+  left: max(12px, calc(50% - var(--carousel-arrow-offset, 480px)));
 }
 
 .carousel-arrow-right {
-  right: calc(50% - var(--carousel-arrow-offset, 480px));
+  right: max(12px, calc(50% - var(--carousel-arrow-offset, 480px)));
 }
 
 .carousel-dots {
-  position: absolute;
-  left: 50%;
+  position: relative;
   bottom: var(--carousel-dot-bottom, 8px);
-  z-index: 60;
-  display: inline-flex;
+  align-self: center;
+  display: flex;
   align-items: center;
   gap: 6px;
-  transform: translateX(-50%);
 }
 
 .carousel-dot {
