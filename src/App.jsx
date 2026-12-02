@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { MotionConfig, useReducedMotion } from 'framer-motion'
 import StackV1 from './StackV1'
 import StackV2 from './StackV2'
 import StackV3 from './StackV3'
@@ -20,16 +21,35 @@ const DESCRIPTIONS = {
   4: 'Same plain cards, arranged as a 3D perspective carousel.',
 }
 
-function App() {
+const DEMO_STEP_MS = 3000
+const LAST_VERSION = 4
+
+function App({ autoplay = false }) {
   const [activeTab, setActiveTab] = useState(1)
+  const [isPlaying, setIsPlaying] = useState(autoplay)
+  const prefersReducedMotion = useReducedMotion()
 
   const ActiveStack = VERSIONS[activeTab]
 
+  useEffect(() => {
+    if (!isPlaying || prefersReducedMotion || activeTab === LAST_VERSION) return
+
+    const timer = window.setTimeout(() => setActiveTab(activeTab + 1), DEMO_STEP_MS)
+    return () => window.clearTimeout(timer)
+  }, [activeTab, isPlaying, prefersReducedMotion])
+
+  function selectVersion(version) {
+    setIsPlaying(false)
+    setActiveTab(version)
+  }
+
   return (
     <div className="table">
-      <DialProvider activeVersion={activeTab}>
-        <ActiveStack key={activeTab} />
-      </DialProvider>
+      <MotionConfig reducedMotion="user">
+        <DialProvider activeVersion={activeTab}>
+          <ActiveStack key={activeTab} />
+        </DialProvider>
+      </MotionConfig>
       <div className="controls-group">
         <div className="tabs" role="tablist">
           {Object.keys(VERSIONS).map((version) => {
@@ -42,7 +62,7 @@ function App() {
                 role="tab"
                 aria-selected={activeTab === versionNumber}
                 className={`tab${activeTab === versionNumber ? ' active' : ''}`}
-                onClick={() => setActiveTab(versionNumber)}
+                onClick={() => selectVersion(versionNumber)}
               >
                 V{version}
               </button>

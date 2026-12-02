@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Card from './Card'
 import { useStackDial } from './DialContext'
@@ -65,6 +65,7 @@ const cardVariants = {
 
 function StackV4({ cards = DEFAULT_CARDS }) {
   const p = useStackDial('v4')
+  const prefersReducedMotion = useReducedMotion()
 
   const [activeIndex, setActiveIndex] = useState(0)
   const [pointer, setPointer] = useState({ x: 0, y: 0 })
@@ -123,7 +124,7 @@ function StackV4({ cards = DEFAULT_CARDS }) {
   }, [entryCompleteMs])
 
   useEffect(() => {
-    if (!controlsVisible || isDragging || isHovered || totalCards < 2) return undefined
+    if (!controlsVisible || isDragging || isHovered || prefersReducedMotion || totalCards < 2) return
 
     const interval = window.setInterval(() => {
       setActiveIndex((currentIndex) => {
@@ -139,6 +140,7 @@ function StackV4({ cards = DEFAULT_CARDS }) {
     isDragging,
     isHovered,
     p.interaction.autoPlayMs,
+    prefersReducedMotion,
     totalCards,
   ])
 

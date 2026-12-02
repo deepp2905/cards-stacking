@@ -5,9 +5,11 @@ import 'dialkit/styles.css'
 import './index.css'
 import App from './App.jsx'
 
+const autoplay = /^\/demo(?:\/index\.html|\/)?$/.test(window.location.pathname)
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <App autoplay={autoplay} />
     <DialRoot position="top-right" productionEnabled />
   </StrictMode>,
 )

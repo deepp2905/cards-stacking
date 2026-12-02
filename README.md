@@ -34,6 +34,8 @@ npm run dev
 
 Vite will print a local URL (usually http://localhost:5173). Open it in your browser.
 
+Open `/demo` to autoplay V1 through V4. Each of the first three versions plays for three seconds, then the demo stays on V4. Selecting a version tab stops automatic switching. With reduced motion enabled, the demo starts on V1 and uses manual tabs.
+
 ## Other scripts
 
 - `npm run build` produces a production build in `dist/`
