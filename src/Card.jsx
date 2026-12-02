@@ -52,7 +52,7 @@ function Card({
   riseEase = [0.2, 0.8, 0.6, 1],
   spreadEase = [0.2, 0.8, 0.6, 1],
   hoverLift = -50,
-  startY = 280,
+  startY = 140,
   className = '',
   style,
   children,

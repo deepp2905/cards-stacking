@@ -26,7 +26,7 @@ const DIAL_PANELS = {
       motion: {
         totalDuration: [0.55, 0.1, 2, 0.05],
         riseDuration: [0.4, 0.1, 2, 0.05],
-        startY: [380, -700, 700, 10],
+        startY: [190, -700, 700, 10],
         hoverLift: [50, 0, 160, 1],
       },
       interaction: {
@@ -53,7 +53,7 @@ const DIAL_PANELS = {
         totalDuration: [0.6, 0.1, 2, 0.05],
         riseDuration: [0.3, 0.1, 2, 0.05],
         riseDelay: [0.4, 0, 2, 0.05],
-        startY: [280, -700, 700, 10],
+        startY: [140, -700, 700, 10],
         hoverLift: [50, 0, 160, 1],
         addDelayToDuration: true,
       },
@@ -84,7 +84,7 @@ const DIAL_PANELS = {
         dotBottom: [8, -40, 120, 1],
       },
       entry: {
-        initialY: [380, -700, 700, 10],
+        initialY: [190, -700, 700, 10],
         riseDuration: [0.4, 0.1, 2, 0.05],
         spreadDelay: [0.55, 0, 2, 0.05],
         spreadDuration: [0.6, 0.1, 2, 0.05],

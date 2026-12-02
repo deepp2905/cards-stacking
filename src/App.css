@@ -1,37 +1,29 @@
 .table {
-  box-sizing: border-box;
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px 112px;
 }
 
 .fan-stage,
 .carousel {
-  --entry-before: max(0px, calc(-1 * var(--entry-y)));
-  --entry-after: max(0px, var(--entry-y));
-  --entry-height: calc(max(760px, 380px + var(--entry-after)) + var(--entry-before));
-  --entry-height-scale: tan(atan2(max(150px, 100svh - 144px), var(--entry-height)));
+  --above-scale: tan(atan2(max(24px, 50svh - 16px), var(--deck-above)));
+  --below-scale: tan(atan2(max(24px, 50svh - 112px), var(--deck-below)));
+  position: relative;
+  width: 100%;
+  height: 100svh;
   overflow: visible;
 }
 
 .fan-stage {
-  --fan-width-scale: tan(atan2(100vw - 32px, 1390px));
-  --fan-scale: min(1, var(--fan-width-scale), var(--entry-height-scale));
-  position: relative;
-  width: 100vw;
-  height: calc(var(--entry-height) * var(--fan-scale));
+  --fan-width-scale: tan(atan2(100vw - 32px, var(--deck-width)));
+  --fan-scale: min(1, var(--fan-width-scale), var(--above-scale), var(--below-scale));
 }
 
 .stack {
   position: absolute;
-  top: calc((56px + var(--entry-before)) * var(--fan-scale));
+  top: calc(50% - var(--deck-center-y) * var(--fan-scale));
   left: 50%;
   transform: translateX(-50%) scale(var(--fan-scale));
   transform-origin: center top;
-  width: 200px;
+  width: 202px;
   height: 280px;
 }
 
@@ -107,7 +99,8 @@
 }
 
 .tab {
-  padding: 6px 14px;
+  inline-size: 46px;
+  padding: 6px 0;
   font: inherit;
   font-size: 14px;
   color: #333;
@@ -158,20 +151,22 @@
 
 .carousel {
   --carousel-width-scale: tan(atan2(100vw - 104px, 760px));
-  --carousel-scale: min(1, var(--carousel-width-scale), var(--entry-height-scale));
+  --carousel-scale: min(1, var(--carousel-width-scale), var(--above-scale), var(--below-scale));
   --carousel-stage-height: 380px;
   --carousel-stack-bottom: 48px;
-  position: relative;
-  width: 100vw;
-  min-height: calc(var(--entry-height) * var(--carousel-scale));
-  display: flex;
-  flex-direction: column;
+  --carousel-stack-top: calc(var(--carousel-stage-height) - var(--carousel-stack-bottom) - 280px);
+  --card-center: calc(var(--carousel-stack-top) + 140px);
+  --perspective-origin-y: calc(var(--carousel-stage-height) * var(--carousel-perspective-origin));
+  --projected-center: calc(var(--card-center) + (var(--card-center) - var(--perspective-origin-y)) * var(--carousel-depth-ratio));
+  --deck-above: max(180px, calc(var(--projected-center) - var(--carousel-stack-top) - var(--entry-y)));
+  --deck-below: max(194px, calc(var(--carousel-stage-height) - var(--carousel-stack-bottom) + var(--entry-y) - var(--projected-center)));
 }
 
 .carousel-stage {
-  position: relative;
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - var(--projected-center) * var(--carousel-scale));
   height: calc(var(--carousel-stage-height) * var(--carousel-scale));
-  margin-top: calc(var(--entry-before) * var(--carousel-scale));
 }
 
 .carousel-scene {
@@ -179,7 +174,7 @@
   inset: 0 0 auto;
   height: var(--carousel-stage-height);
   perspective: var(--carousel-perspective, 900px);
-  perspective-origin: 50% var(--carousel-perspective-y, 46%);
+  perspective-origin: 50% calc(var(--carousel-perspective-origin) * 100%);
   scale: var(--carousel-scale);
   transform-origin: center top;
 }
@@ -210,12 +205,8 @@
 }
 
 .carousel-arrow {
-  --card-center: calc((var(--carousel-stack-bottom) + 140px) * var(--carousel-scale));
-  --perspective-origin-bottom: calc(100% - var(--carousel-perspective-y));
-  /* Project the front card's center before scaling the scene. */
-  --projected-center: calc(var(--card-center) + (var(--card-center) - var(--perspective-origin-bottom)) * var(--carousel-depth-ratio));
   position: absolute;
-  bottom: var(--projected-center);
+  top: calc(var(--projected-center) * var(--carousel-scale));
   z-index: 60;
   width: 36px;
   height: 36px;
@@ -227,7 +218,7 @@
   color: #333;
   background: #f0f0f0;
   cursor: pointer;
-  transform: translateY(50%);
+  transform: translateY(-50%);
   transition: background-color 160ms ease;
 }
 
@@ -262,9 +253,10 @@
 }
 
 .carousel-dots {
-  position: relative;
-  bottom: var(--carousel-dot-bottom, 8px);
-  align-self: center;
+  position: absolute;
+  top: calc(50% + (var(--carousel-stage-height) - var(--projected-center)) * var(--carousel-scale) - var(--carousel-dot-bottom, 8px));
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 6px;

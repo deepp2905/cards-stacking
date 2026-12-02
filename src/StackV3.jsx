@@ -204,7 +204,7 @@ function StackV3({ cards = DEFAULT_CARDS }) {
       style={{
         '--entry-y': `${p.entry.initialY}px`,
         '--carousel-perspective': `${p.layout.perspective}px`,
-        '--carousel-perspective-y': `${p.layout.perspectiveY}%`,
+        '--carousel-perspective-origin': p.layout.perspectiveY / 100,
         '--carousel-depth-ratio': p.layout.activeZ / (p.layout.perspective - p.layout.activeZ),
         '--carousel-arrow-offset': `${p.layout.arrowOffset}px`,
         '--carousel-dot-bottom': `${p.layout.dotBottom}px`,

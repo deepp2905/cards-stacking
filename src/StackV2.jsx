@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Card from './Card'
 import { useStackDial } from './DialContext'
+import { getFanStageStyle } from './fanLayout'
 
 const CARDS = [0, 1, 2, 3, 4, 5]
 const CENTER = (CARDS.length - 1) / 2
@@ -21,7 +22,7 @@ function StackV2() {
   }, [p.interaction.enableAfterMs])
 
   return (
-    <div className="fan-stage" style={{ '--entry-y': `${p.motion.startY}px` }}>
+    <div className="fan-stage" style={getFanStageStyle(CARDS.length, p)}>
       <div className="stack" style={{ pointerEvents: entering ? 'none' : 'auto' }}>
         {CARDS.map((i) => {
           const offset = i - CENTER
