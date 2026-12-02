@@ -34,7 +34,7 @@
   width: 200px;
   height: 280px;
   background: #fffefa;
-  border: 1px solid #d8d5cf;
+  border: 1px solid #e2e2e2;
   border-radius: 8px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
   transform-origin: 50% 600%;
@@ -94,7 +94,7 @@
   gap: 4px;
   padding: 4px;
   background: #fff;
-  border: 1px solid #d0d0d0;
+  border: 1px solid #e2e2e2;
   border-radius: 999px;
 }
 
