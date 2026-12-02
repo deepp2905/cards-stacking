@@ -80,16 +80,12 @@ const DIAL_PANELS = {
         baseZIndex: [30, 1, 100, 1],
         perspective: [900, 300, 2000, 10],
         perspectiveY: [46, 0, 100, 1],
-        arrowOffset: [480, 220, 840, 10],
-        dotBottom: [8, -40, 120, 1],
       },
       entry: {
         initialY: [190, -700, 700, 10],
         riseDuration: [0.4, 0.1, 2, 0.05],
         spreadDelay: [0.55, 0, 2, 0.05],
         spreadDuration: [0.6, 0.1, 2, 0.05],
-        controlsStart: [0.5, 0, 1, 0.05],
-        controlsDuration: [0.6, 0.1, 2, 0.05],
       },
       interaction: {
         autoPlayMs: [1400, 300, 5000, 50],

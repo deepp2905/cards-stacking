@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Card from './Card'
 import { useStackDial } from './DialContext'
@@ -71,14 +71,13 @@ function StackV3({ cards = DEFAULT_CARDS }) {
   const [pointer, setPointer] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
-  const [controlsVisible, setControlsVisible] = useState(false)
+  const [hasEntered, setHasEntered] = useState(false)
   const [hiddenWrapIndex, setHiddenWrapIndex] = useState(null)
   const dragSteps = useRef(0)
   const wrapFadeTimer = useRef(null)
   const safeCards = useMemo(() => cards.filter((card) => card !== null && card !== undefined), [cards])
   const totalCards = safeCards.length
   const entryCompleteMs = (p.entry.spreadDelay + p.entry.spreadDuration) * 1000
-  const controlsDelay = p.entry.spreadDelay + p.entry.spreadDuration * p.entry.controlsStart
 
   const hideLeftWrapCard = useCallback(
     (currentIndex) => {
@@ -89,15 +88,6 @@ function StackV3({ cards = DEFAULT_CARDS }) {
       }, p.interaction.wrapFadeMs)
     },
     [p.interaction.wrapFadeMs, totalCards]
-  )
-
-  const navigateTo = useCallback(
-    (nextIndex) => {
-      if (!totalCards) return
-
-      setActiveIndex(wrapIndex(nextIndex, totalCards))
-    },
-    [totalCards]
   )
 
   const navigateBy = useCallback(
@@ -116,15 +106,15 @@ function StackV3({ cards = DEFAULT_CARDS }) {
   )
 
   useEffect(() => {
-    const controlsTimer = window.setTimeout(() => {
-      setControlsVisible(true)
+    const entryTimer = window.setTimeout(() => {
+      setHasEntered(true)
     }, entryCompleteMs)
 
-    return () => window.clearTimeout(controlsTimer)
+    return () => window.clearTimeout(entryTimer)
   }, [entryCompleteMs])
 
   useEffect(() => {
-    if (!controlsVisible || isDragging || isHovered || prefersReducedMotion || totalCards < 2) return
+    if (!hasEntered || isDragging || isHovered || prefersReducedMotion || totalCards < 2) return
 
     const interval = window.setInterval(() => {
       setActiveIndex((currentIndex) => {
@@ -135,7 +125,7 @@ function StackV3({ cards = DEFAULT_CARDS }) {
 
     return () => window.clearInterval(interval)
   }, [
-    controlsVisible,
+    hasEntered,
     hideLeftWrapCard,
     isDragging,
     isHovered,
@@ -206,12 +196,19 @@ function StackV3({ cards = DEFAULT_CARDS }) {
         '--carousel-perspective': `${p.layout.perspective}px`,
         '--carousel-perspective-origin': p.layout.perspectiveY / 100,
         '--carousel-depth-ratio': p.layout.activeZ / (p.layout.perspective - p.layout.activeZ),
-        '--carousel-arrow-offset': `${p.layout.arrowOffset}px`,
-        '--carousel-dot-bottom': `${p.layout.dotBottom}px`,
       }}
     >
       <div
         className="carousel-stage"
+        role="region"
+        aria-label="Card carousel"
+        aria-keyshortcuts="ArrowLeft ArrowRight"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+          event.preventDefault()
+          navigateBy(event.key === 'ArrowLeft' ? -1 : 1)
+        }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseMove={handlePointerMove}
         onMouseLeave={() => {
@@ -219,24 +216,6 @@ function StackV3({ cards = DEFAULT_CARDS }) {
           setPointer({ x: 0, y: 0 })
         }}
       >
-        <motion.button
-          className="carousel-arrow carousel-arrow-left"
-          type="button"
-          aria-label="Previous card"
-          onClick={() => navigateBy(-1)}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{
-            duration: p.entry.controlsDuration,
-            delay: controlsDelay,
-            ease: SPREAD_EASE,
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5 8 12l7 7" />
-          </svg>
-        </motion.button>
-
         <div className="carousel-scene">
           <div className="carousel-stack">
             <AnimatePresence>
@@ -261,7 +240,7 @@ function StackV3({ cards = DEFAULT_CARDS }) {
                     initial="enter"
                     animate="present"
                     exit="exit"
-                    transition={controlsVisible ? p.motion.spring : getCardTransition()}
+                    transition={hasEntered ? p.motion.spring : getCardTransition()}
                     drag="x"
                     dragConstraints={{ left: 0, right: 0 }}
                     dragElastic={p.interaction.dragElastic}
@@ -279,50 +258,7 @@ function StackV3({ cards = DEFAULT_CARDS }) {
             </AnimatePresence>
           </div>
         </div>
-
-        <motion.button
-          className="carousel-arrow carousel-arrow-right"
-          type="button"
-          aria-label="Next card"
-          onClick={() => navigateBy(1)}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{
-            duration: p.entry.controlsDuration,
-            delay: controlsDelay,
-            ease: SPREAD_EASE,
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m9 5 7 7-7 7" />
-          </svg>
-        </motion.button>
       </div>
-
-      <motion.div
-        className="carousel-dots"
-        aria-label="Carousel pagination"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{
-          duration: p.entry.controlsDuration,
-          delay: controlsDelay,
-          ease: SPREAD_EASE,
-        }}
-      >
-        {safeCards.map((card, index) => (
-          <motion.button
-            key={`${card}-dot-${index}`}
-            className={`carousel-dot${index === activeIndex ? ' active' : ''}`}
-            type="button"
-            aria-label={`Show card ${index + 1}`}
-            aria-current={index === activeIndex}
-            onClick={() => navigateTo(index)}
-            animate={{ width: index === activeIndex ? 20 : 7 }}
-            transition={p.motion.spring}
-          />
-        ))}
-      </motion.div>
     </div>
   )
 }

@@ -150,7 +150,7 @@
 }
 
 .carousel {
-  --carousel-width-scale: tan(atan2(100vw - 104px, 760px));
+  --carousel-width-scale: tan(atan2(100vw - 32px, 760px));
   --carousel-scale: min(1, var(--carousel-width-scale), var(--above-scale), var(--below-scale));
   --carousel-stage-height: 380px;
   --carousel-stack-bottom: 48px;
@@ -202,76 +202,4 @@
 
 .card.carousel-card:active {
   cursor: grabbing;
-}
-
-.carousel-arrow {
-  position: absolute;
-  top: calc(var(--projected-center) * var(--carousel-scale));
-  z-index: 60;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  color: #333;
-  background: #f0f0f0;
-  cursor: pointer;
-  transform: translateY(-50%);
-  transition: background-color 160ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .carousel-arrow:hover {
-    background: #e8e8e8;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .carousel-arrow {
-    transition: none;
-  }
-}
-
-.carousel-arrow svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.carousel-arrow-left {
-  left: max(12px, calc(50% - var(--carousel-arrow-offset, 480px)));
-}
-
-.carousel-arrow-right {
-  right: max(12px, calc(50% - var(--carousel-arrow-offset, 480px)));
-}
-
-.carousel-dots {
-  position: absolute;
-  top: calc(50% + (var(--carousel-stage-height) - var(--projected-center)) * var(--carousel-scale) - var(--carousel-dot-bottom, 8px));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.carousel-dot {
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: #bcbcbc;
-  cursor: pointer;
-}
-
-.carousel-dot.active {
-  background: #333;
 }
