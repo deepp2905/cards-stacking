@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import Card from './Card'
 import { useStackDial } from './DialContext'
-import { getFanStageStyle } from './fanLayout'
+import { getFanCardPose, getFanStageStyle } from './fanLayout'
 
 const CARDS = [0, 1, 2, 3, 4, 5]
 const CENTER = (CARDS.length - 1) / 2
@@ -26,6 +26,7 @@ function StackV2() {
       <div className="stack" style={{ pointerEvents: entering ? 'none' : 'auto' }}>
         {CARDS.map((i) => {
           const offset = i - CENTER
+          const { rotate, x } = getFanCardPose(offset, p.layout)
           const distNorm = Math.abs(offset) / CENTER
           const delay =
             p.delay.base + distNorm * p.delay.distance + seededNoise(i, 5) * p.delay.random
@@ -37,8 +38,8 @@ function StackV2() {
             <Card
               key={i}
               index={i}
-              angle={offset * p.layout.angleStep}
-              x={offset * p.layout.xStep}
+              angle={rotate}
+              x={x}
               delay={delay}
               jitter={jitter}
               totalDuration={

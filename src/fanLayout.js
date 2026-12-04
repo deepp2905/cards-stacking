@@ -1,14 +1,14 @@
 const HALF_CARD_WIDTH = 101
 const HALF_CARD_HEIGHT = 141
 // The fan's transform origin is at 600% of the card height.
-const PIVOT_DISTANCE = 11 * HALF_CARD_HEIGHT
+export const FAN_PIVOT_DISTANCE = 11 * HALF_CARD_HEIGHT
 
 function cardBounds(angle, x = 0) {
   const radians = angle * Math.PI / 180
   const sin = Math.sin(radians)
   const cos = Math.cos(radians)
-  const centerX = x + PIVOT_DISTANCE * sin
-  const centerY = HALF_CARD_HEIGHT + PIVOT_DISTANCE * (1 - cos)
+  const centerX = x + FAN_PIVOT_DISTANCE * sin
+  const centerY = HALF_CARD_HEIGHT + FAN_PIVOT_DISTANCE * (1 - cos)
   const halfWidth = HALF_CARD_WIDTH * Math.abs(cos) + HALF_CARD_HEIGHT * Math.abs(sin)
   const halfHeight = HALF_CARD_WIDTH * Math.abs(sin) + HALF_CARD_HEIGHT * Math.abs(cos)
 
@@ -19,11 +19,15 @@ function cardBounds(angle, x = 0) {
   }
 }
 
+export function getFanCardPose(offset, layout) {
+  return { rotate: offset * layout.angleStep, x: offset * layout.xStep }
+}
+
 export function getFanStageStyle(cardCount, { layout, motion, jitter }) {
   const center = (cardCount - 1) / 2
   const settled = Array.from({ length: cardCount }, (_, index) => {
-    const offset = index - center
-    return cardBounds(offset * layout.angleStep, offset * layout.xStep)
+    const { rotate, x } = getFanCardPose(index - center, layout)
+    return cardBounds(rotate, x)
   })
   const top = Math.min(...settled.map((card) => card.top))
   const bottom = Math.max(...settled.map((card) => card.bottom))

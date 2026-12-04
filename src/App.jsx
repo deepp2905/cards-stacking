@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { MotionConfig, useReducedMotion } from 'framer-motion'
+import { useState } from 'react'
+import { MotionConfig } from 'framer-motion'
+import DemoStack from './DemoStack'
 import StackV1 from './StackV1'
 import StackV2 from './StackV2'
 import StackV3 from './StackV3'
@@ -18,27 +19,11 @@ const DESCRIPTIONS = {
   3: 'Cards are arranged as a 3D perspective carousel.',
 }
 
-const DEMO_STEP_MS = 3000
-const LAST_VERSION = Object.keys(VERSIONS).length
-
 function App({ autoplay = false }) {
   const [activeTab, setActiveTab] = useState(1)
-  const [isPlaying, setIsPlaying] = useState(autoplay)
-  const prefersReducedMotion = useReducedMotion()
-
   const ActiveStack = VERSIONS[activeTab]
 
-  useEffect(() => {
-    if (!isPlaying || prefersReducedMotion || activeTab === LAST_VERSION) return
-
-    const timer = window.setTimeout(() => setActiveTab(activeTab + 1), DEMO_STEP_MS)
-    return () => window.clearTimeout(timer)
-  }, [activeTab, isPlaying, prefersReducedMotion])
-
-  function selectVersion(version) {
-    setIsPlaying(false)
-    setActiveTab(version)
-  }
+  if (autoplay) return <DemoStack />
 
   return (
     <div className="table">
@@ -59,14 +44,14 @@ function App({ autoplay = false }) {
                 role="tab"
                 aria-selected={activeTab === versionNumber}
                 className={`tab${activeTab === versionNumber ? ' active' : ''}`}
-                onClick={() => selectVersion(versionNumber)}
+                onClick={() => setActiveTab(versionNumber)}
               >
                 V{version}
               </button>
             )
           })}
         </div>
-        {!autoplay && <p className="version-description">{DESCRIPTIONS[activeTab]}</p>}
+        <p className="version-description">{DESCRIPTIONS[activeTab]}</p>
       </div>
     </div>
   )

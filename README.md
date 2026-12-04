@@ -33,7 +33,7 @@ npm run dev
 
 Vite will print a local URL (usually http://localhost:5173). Open it in your browser.
 
-Open `/demo` to autoplay V1 through V3 with the controls panel hidden. V1 and V2 play for three seconds each, then the demo stays on V3. Selecting a version tab stops automatic switching. With reduced motion enabled, the demo starts on V1 and uses manual tabs.
+Open `/demo` to play V2 and V3 once from the same closed deck. Each version opens in 600ms, holds open for 100ms, closes in 450ms, and holds closed for 100ms. Click the front card at any time to restart from V2. With reduced motion enabled, playback starts after a click.
 
 ## Other scripts
 

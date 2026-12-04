@@ -2,6 +2,40 @@
   min-height: 100svh;
 }
 
+.demo-stage {
+  --demo-width-scale: tan(atan2(100vw - 32px, var(--demo-deck-width)));
+  --demo-height-scale: tan(atan2(100svh - 32px, 500px));
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.demo-scene {
+  width: 202px;
+  height: 282px;
+  scale: min(1, var(--demo-width-scale), var(--demo-height-scale));
+  perspective: var(--demo-perspective);
+  perspective-origin: 50% calc(50% - 17px);
+}
+
+.demo-deck {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.demo-deck .card {
+  transform-origin: center;
+}
+
+.demo-deck button.card {
+  box-sizing: content-box;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
 .fan-stage,
 .carousel {
   --above-scale: tan(atan2(max(24px, 50svh - 16px), var(--deck-above)));

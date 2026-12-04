@@ -16,7 +16,7 @@ const FACES = [
 
 function CardFace({ rank, suit, pips }) {
   return (
-    <div className={`card-face${suit.red ? ' card-face-red' : ''}`} aria-hidden="true">
+    <span className={`card-face${suit.red ? ' card-face-red' : ''}`} aria-hidden="true">
       <span className="card-corner">
         {rank}<span>{suit.symbol}</span>
       </span>
@@ -34,7 +34,7 @@ function CardFace({ rank, suit, pips }) {
       <span className="card-corner card-corner-inverted">
         {rank}<span>{suit.symbol}</span>
       </span>
-    </div>
+    </span>
   )
 }
 
@@ -56,15 +56,21 @@ function Card({
   className = '',
   style,
   children,
+  as = 'div',
   ...motionProps
 }) {
   const face = FACES[faceIndex % FACES.length]
+  const isButton = as === 'button'
+  const MotionCard = isButton ? motion.button : motion.div
+  const defaultLabel = children == null ? `${face.rank} of ${face.suit.name}` : undefined
+  const { 'aria-label': label = defaultLabel, ...props } = motionProps
 
   return (
-    <motion.div
+    <MotionCard
       className={`card ${className}`.trim()}
-      role={children == null ? 'img' : undefined}
-      aria-label={children == null ? `${face.rank} of ${face.suit.name}` : undefined}
+      type={isButton ? 'button' : undefined}
+      role={!isButton && children == null ? 'img' : undefined}
+      aria-label={label}
       style={{ zIndex: index, ...style }}
       initial={{
         rotate: jitter.rotate ?? 0,
@@ -90,10 +96,10 @@ function Card({
           ease: spreadEase,
         },
       }}
-      {...motionProps}
+      {...props}
     >
       {children ?? <CardFace {...face} />}
-    </motion.div>
+    </MotionCard>
   )
 }
 
